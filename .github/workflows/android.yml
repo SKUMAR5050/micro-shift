@@ -33,6 +33,15 @@ jobs:
           npx cap add android
           npx cap sync android
           sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+
+      - name: Add the app icon
+        run: |
+          mkdir -p assets
+          cp ms-icon.png assets/icon-only.png
+          cp ms-icon-fg.png assets/icon-foreground.png
+          cp ms-icon-bg.png assets/icon-background.png
+          npx --yes @capacitor/assets@3 generate --android
 
       - name: Build the app file (APK)
         run: |
