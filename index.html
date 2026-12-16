@@ -163,8 +163,8 @@ const Sound = (() => {
     unlock() { ensure(); },
     setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : 0.9; },
     tick() { if (!ensure()) return; const t = ctx.currentTime; noise(t, 0.03, { type: 'highpass', freq: 4500, peak: 0.22 }); tone(t, 2400, 0.025, { peak: 0.06 }); },
-    snap(p = 1) { if (!ensure()) return; const t = ctx.currentTime; noise(t, 0.055, { freq: 2800, q: 2.2, peak: 0.85 * p }); tone(t, 1500, 0.04, { type: 'square', peak: 0.1 * p }); tone(t, 150, 0.2, { to: 46, peak: 0.95 * p, lp: 260 }); },
-    thud(p = 1) { if (!ensure()) return; const t = ctx.currentTime; tone(t, 100, 0.38, { to: 36, peak: 1.0 * p, lp: 230 }); noise(t, 0.09, { type: 'lowpass', freq: 420, peak: 0.45 * p }); },
+    snap(p = 1) { if (!ensure()) return; const t = ctx.currentTime; noise(t, 0.05, { freq: 3200, q: 1.6, peak: 1.5 * p }); noise(t, 0.012, { type: 'highpass', freq: 6000, peak: 1.2 * p, a: 0.0008 }); tone(t, 1800, 0.03, { type: 'square', peak: 0.2 * p, a: 0.001 }); tone(t, 170, 0.26, { to: 40, peak: 1.7 * p, lp: 300, a: 0.002 }); tone(t, 70, 0.3, { to: 34, peak: 1.1 * p, lp: 160 }); },
+    thud(p = 1) { if (!ensure()) return; const t = ctx.currentTime; tone(t, 78, 0.55, { to: 28, peak: 1.7 * p, lp: 170 }); tone(t, 48, 0.6, { to: 26, peak: 0.9 * p, lp: 110 }); noise(t, 0.1, { type: 'lowpass', freq: 300, peak: 0.6 * p }); },
     hiss(d = 0.5, p = 0.3) { if (!ensure()) return; const t = ctx.currentTime; noise(t, d, { type: 'highpass', freq: 5200, q: 0.6, peak: p, a: Math.min(0.08, d / 3) }); },
     boing() { if (!ensure()) return; const t = ctx.currentTime; tone(t, 200, 0.22, { to: 520, peak: 0.22, lp: 1500 }); },
     chime(i = 0) { if (!ensure()) return; bell(ctx.currentTime, NOTES[clamp(i, 0, NOTES.length - 1)], 0.2, 0.9); },
@@ -215,7 +215,7 @@ function Defs() {
    LEVEL 1 — The Precision Watch Movement
    ===================================================================== */
 const L1_RADII = [25, 35, 45, 60];
-const L1_SNAP = 42, L1_ZONE = [38, 70], L1_HOLD = 2.2;
+const L1_SNAP = 42, L1_MAGNET = 34, L1_LOCK = 15, L1_ZONE = [38, 70], L1_HOLD = 2.2;
 const L1_CROWN = { x: 300, y: 428, r: 46 }, L1_GAUGE = { x: 110, y: 432, r: 62 };
 const L1_STYLE = { 25: 'gGold', 35: 'gEmer', 45: 'gSteel', 60: 'gSlate' };
 
@@ -322,9 +322,19 @@ function Level1({ seed, api }) {
     const off = { x: p0.x - g0.x, y: p0.y - g0.y };
     setDragId(id);
     if (g0.peg != null) { commit(gs => gs.map(x => x.id === id ? { ...x, peg: null } : x)); Sound.tick(); }
+    let magnet = -1;
     const move = (ev) => {
       const q = toSvg(ev);
-      commit(gs => gs.map(x => x.id === id ? { ...x, x: clamp(q.x - off.x, x.r, 400 - x.r), y: clamp(q.y - off.y, x.r + 4, 556 - x.r) } : x));
+      let nx = clamp(q.x - off.x, g0.r, 400 - g0.r), ny = clamp(q.y - off.y, g0.r + 4, 556 - g0.r);
+      const occ = new Set(gearsRef.current.filter(x => x.peg != null && x.id !== id).map(x => x.peg));
+      let bi = -1, bdist = L1_MAGNET;
+      cfg.pegs.forEach((p, i) => { if (occ.has(i)) return; const d = Math.hypot(p.x - nx, p.y - ny); if (d < bdist) { bdist = d; bi = i; } });
+      if (bi >= 0) {
+        const p = cfg.pegs[bi];
+        if (bdist < L1_LOCK) { nx = p.x; ny = p.y; } else { const k = 0.55 * (1 - (bdist - L1_LOCK) / (L1_MAGNET - L1_LOCK)); nx += (p.x - nx) * k; ny += (p.y - ny) * k; }
+        if (magnet !== bi) { magnet = bi; Sound.tick(); }
+      } else magnet = -1;
+      commit(gs => gs.map(x => x.id === id ? { ...x, x: nx, y: ny } : x));
     };
     dragWindow(move, () => { setDragId(null); drop(id); });
   };

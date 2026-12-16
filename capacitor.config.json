@@ -1,0 +1,7 @@
+{
+  "appId": "com.chikoolabs.microshift",
+  "appName": "Micro-Shift",
+  "webDir": "www",
+  "backgroundColor": "#F4F3EF",
+  "android": { "allowMixedContent": false }
+}
