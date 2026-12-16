@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#F4F3EF">
 <title>Micro-Shift</title>
 <meta name="claude:search" content="Micro-Shift is a tactile ASMR puzzle game with soft clay and brushed-metal visuals and synthesized mechanical sounds. You snap gears into a watch movement, calibrate an espresso machine's temperature and pressure without blowing the safety valve, and pack oddly shaped food pieces into a bento box. It has a daily challenge and a spoiler-free emoji share result, like Wordle for physics toys. Also known as an oddly satisfying puzzle game.">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -79,6 +80,31 @@ canvas.fx{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z
 @keyframes pulse{0%,100%{transform:scale(.8);opacity:.7}50%{transform:scale(1.5);opacity:1}}
 .wob{transform-box:fill-box;transform-origin:center;animation:wob 2.4s ease-in-out infinite}
 @keyframes wob{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,.985)}}
+
+html{background:var(--bg)}
+body{background:transparent;position:relative}
+#root{background:none}
+body::before,body::after{content:'';position:fixed;z-index:-1;width:62vmax;height:62vmax;border-radius:50%;filter:blur(70px);opacity:.6;pointer-events:none;animation:drift 20s ease-in-out infinite alternate}
+body::before{background:radial-gradient(circle,#A7F3D0,rgba(167,243,208,0) 70%);left:-24vmax;top:-22vmax}
+body::after{background:radial-gradient(circle,#DDD6FE,rgba(221,214,254,0) 70%);right:-24vmax;bottom:-24vmax;animation-duration:26s;animation-delay:-8s}
+@keyframes drift{to{transform:translate(10vmax,7vmax) scale(1.18)}}
+.logo{font-size:30px}
+.logo b{background:linear-gradient(90deg,#10B981,#D4AF37);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lcard .ic{animation:bob 3.2s ease-in-out infinite}
+.lcard.l2 .ic{animation-delay:-1s}.lcard.l3 .ic{animation-delay:-2s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-3px) rotate(3deg)}}
+.lcard.l1{background:linear-gradient(#FFFFFF,#FEF3C7);box-shadow:0 6px 0 #E9D58F,0 14px 26px rgba(217,119,6,.18)}
+.lcard.l1 .ic{background:linear-gradient(135deg,#FDE68A,#F59E0B)}
+.lcard.l2{background:linear-gradient(#FFFFFF,#FFE7DA);box-shadow:0 6px 0 #F0BFA4,0 14px 26px rgba(234,88,12,.18)}
+.lcard.l2 .ic{background:linear-gradient(135deg,#FDBA74,#EA580C)}
+.lcard.l3{background:linear-gradient(#FFFFFF,#EDE9FE);box-shadow:0 6px 0 #CBC0F0,0 14px 26px rgba(124,58,237,.18)}
+.lcard.l3 .ic{background:linear-gradient(135deg,#C4B5FD,#7C3AED)}
+.lcard.l1:active,.lcard.l2:active,.lcard.l3:active{transform:translateY(5px)}
+.lcard.daily .ic{background:linear-gradient(135deg,#F3DB8C,#D4AF37);box-shadow:0 0 22px rgba(212,175,55,.55)}
+.stage{background:linear-gradient(#FFFFFF,#EEEBE1);box-shadow:0 12px 34px rgba(16,185,129,.16),0 4px 10px rgba(30,41,59,.1),inset 0 2px 0 #fff}
+.share{background:radial-gradient(320px 170px at 50% 0,#3B5B7A,transparent 70%),radial-gradient(260px 160px at 100% 100%,rgba(16,185,129,.35),transparent 70%),#1E293B}
+.btn.pri{animation:glow 2.2s ease-in-out infinite}
+@keyframes glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.08)}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
@@ -118,7 +144,7 @@ const DAILY = dailyInfo();
 
 /* ---------------- procedural ASMR audio (Web Audio API, zero files) ---------------- */
 const Sound = (() => {
-  let ctx = null, master = null, noiseBuf = null, muted = false;
+  let ctx = null, master = null, musicBus = null, noiseBuf = null, muted = false;
   const ensure = () => {
     if (!ctx) {
       try {
@@ -128,6 +154,7 @@ const Sound = (() => {
         const comp = ctx.createDynamicsCompressor();
         master = ctx.createGain(); master.gain.value = muted ? 0 : 0.9;
         master.connect(comp); comp.connect(ctx.destination);
+        musicBus = ctx.createGain(); musicBus.gain.value = 0.55; musicBus.connect(master);
         noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
         const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       } catch (e) { ctx = null; return null; }
@@ -141,42 +168,74 @@ const Sound = (() => {
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   };
   const noise = (t, dur, o = {}) => {
-    const { type = 'bandpass', freq = 3000, q = 1, peak = 0.5, a = 0.002 } = o;
+    const { type = 'bandpass', freq = 3000, q = 1, peak = 0.5, a = 0.002, dest = null } = o;
     const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
     const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
     const g = ctx.createGain(); env(g, t, a, peak, dur);
-    s.connect(f); f.connect(g); g.connect(master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
+    s.connect(f); f.connect(g); g.connect(dest || master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
   };
   const tone = (t, freq, dur, o = {}) => {
-    const { type = 'sine', peak = 0.3, to = null, a = 0.004, lp = null } = o;
+    const { type = 'sine', peak = 0.3, to = null, a = 0.004, lp = null, dest = null } = o;
     const os = ctx.createOscillator(); os.type = type;
     os.frequency.setValueAtTime(freq, t);
     if (to) os.frequency.exponentialRampToValueAtTime(to, t + dur);
     const g = ctx.createGain(); env(g, t, a, peak, dur);
     let node = os;
     if (lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; os.connect(f); node = f; }
-    node.connect(g); g.connect(master); os.start(t); os.stop(t + dur + 0.05);
+    node.connect(g); g.connect(dest || master); os.start(t); os.stop(t + dur + 0.05);
   };
+  const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+  /* soft generative ambient music: pad + bass + random plucks over a 4-chord loop */
+  let musicOn = false, mTimer = 0, mNext = 0, mStep = 0;
+  const CHORDS = [[48, 52, 55, 59], [45, 48, 52, 55], [41, 45, 48, 52], [43, 47, 50, 57]];
+  const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const STEP = 0.5;
+  const sched = () => {
+    if (!ctx || !musicOn) return;
+    while (mNext < ctx.currentTime + 1.2) {
+      const s = mStep % 32, ch = CHORDS[Math.floor(s / 8)], st = s % 8, t = mNext;
+      if (st === 0) {
+        ch.forEach((m) => tone(t, mtof(m + 12), STEP * 8, { peak: 0.05, a: 0.9, lp: 1100, dest: musicBus }));
+        tone(t, mtof(ch[0]), 1.9, { peak: 0.2, a: 0.02, lp: 240, dest: musicBus });
+      }
+      if (st === 4) tone(t, mtof(ch[0] + 7), 1.2, { peak: 0.1, a: 0.02, lp: 260, dest: musicBus });
+      if (Math.random() < 0.55) {
+        const m = ch[Math.floor(Math.random() * ch.length)] + 12 * (1 + (Math.random() < 0.5 ? 1 : 0));
+        tone(t, mtof(m), 1.0, { type: 'triangle', peak: 0.06, a: 0.006, lp: 2600, dest: musicBus });
+      }
+      if (st % 2 === 1) noise(t, 0.03, { type: 'highpass', freq: 7500, peak: 0.035, dest: musicBus });
+      mNext += STEP; mStep++;
+    }
+  };
+  const startMusic = () => { if (musicOn || muted || !ensure()) return; musicOn = true; mNext = ctx.currentTime + 0.15; mStep = 0; mTimer = setInterval(sched, 250); };
+  const stopMusic = () => { musicOn = false; clearInterval(mTimer); };
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx) return;
+    if (document.hidden) { stopMusic(); try { ctx.suspend(); } catch (e) {} }
+    else { try { ctx.resume(); } catch (e) {} startMusic(); }
+  });
   const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1318.5];
   const bell = (t, f, peak, dur) => { tone(t, f, dur, { peak, a: 0.006 }); tone(t, f * 2, dur * 0.7, { peak: peak * 0.35, a: 0.006 }); tone(t, f * 3.01, dur * 0.4, { peak: peak * 0.12, a: 0.006 }); };
   return {
-    unlock() { ensure(); },
-    setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : 0.9; },
+    unlock() { ensure(); startMusic(); },
+    click() { if (!ensure()) return; const t = ctx.currentTime; tone(t, 560, 0.08, { to: 330, peak: 0.22, lp: 1900 }); noise(t, 0.02, { type: 'highpass', freq: 5000, peak: 0.12 }); },
+    setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : 0.9; if (m) stopMusic(); else if (ctx) startMusic(); },
     tick() { if (!ensure()) return; const t = ctx.currentTime; noise(t, 0.03, { type: 'highpass', freq: 4500, peak: 0.22 }); tone(t, 2400, 0.025, { peak: 0.06 }); },
-    snap(p = 1) { if (!ensure()) return; const t = ctx.currentTime; noise(t, 0.05, { freq: 3200, q: 1.6, peak: 1.5 * p }); noise(t, 0.012, { type: 'highpass', freq: 6000, peak: 1.2 * p, a: 0.0008 }); tone(t, 1800, 0.03, { type: 'square', peak: 0.2 * p, a: 0.001 }); tone(t, 170, 0.26, { to: 40, peak: 1.7 * p, lp: 300, a: 0.002 }); tone(t, 70, 0.3, { to: 34, peak: 1.1 * p, lp: 160 }); },
-    thud(p = 1) { if (!ensure()) return; const t = ctx.currentTime; tone(t, 78, 0.55, { to: 28, peak: 1.7 * p, lp: 170 }); tone(t, 48, 0.6, { to: 26, peak: 0.9 * p, lp: 110 }); noise(t, 0.1, { type: 'lowpass', freq: 300, peak: 0.6 * p }); },
+    snap(p = 1) { buzz(p > 1 ? 22 : 14); if (!ensure()) return; const t = ctx.currentTime; noise(t, 0.05, { freq: 3200, q: 1.6, peak: 1.5 * p }); noise(t, 0.012, { type: 'highpass', freq: 6000, peak: 1.2 * p, a: 0.0008 }); tone(t, 1800, 0.03, { type: 'square', peak: 0.2 * p, a: 0.001 }); tone(t, 170, 0.26, { to: 40, peak: 1.7 * p, lp: 300, a: 0.002 }); tone(t, 70, 0.3, { to: 34, peak: 1.1 * p, lp: 160 }); },
+    thud(p = 1) { buzz([30, 20, 45]); if (!ensure()) return; const t = ctx.currentTime; tone(t, 78, 0.55, { to: 28, peak: 1.7 * p, lp: 170 }); tone(t, 48, 0.6, { to: 26, peak: 0.9 * p, lp: 110 }); noise(t, 0.1, { type: 'lowpass', freq: 300, peak: 0.6 * p }); },
     hiss(d = 0.5, p = 0.3) { if (!ensure()) return; const t = ctx.currentTime; noise(t, d, { type: 'highpass', freq: 5200, q: 0.6, peak: p, a: Math.min(0.08, d / 3) }); },
     boing() { if (!ensure()) return; const t = ctx.currentTime; tone(t, 200, 0.22, { to: 520, peak: 0.22, lp: 1500 }); },
-    chime(i = 0) { if (!ensure()) return; bell(ctx.currentTime, NOTES[clamp(i, 0, NOTES.length - 1)], 0.2, 0.9); },
-    fanfare() { if (!ensure()) return; const t = ctx.currentTime; [0, 2, 3, 5, 6].forEach((n, i) => bell(t + i * 0.1, NOTES[n], 0.22, 1.2)); tone(t, 130, 0.5, { to: 65, peak: 0.5, lp: 240 }); },
-    fail() { if (!ensure()) return; const t = ctx.currentTime; tone(t, 260, 0.7, { type: 'sawtooth', to: 60, peak: 0.28, lp: 800 }); noise(t, 1.1, { type: 'highpass', freq: 3600, peak: 0.55, a: 0.04 }); tone(t + 0.05, 90, 0.4, { to: 40, peak: 0.8, lp: 200 }); },
+    chime(i = 0) { buzz(9); if (!ensure()) return; bell(ctx.currentTime, NOTES[clamp(i, 0, NOTES.length - 1)], 0.2, 0.9); },
+    fanfare() { buzz([25, 45, 25, 45, 70]); if (!ensure()) return; const t = ctx.currentTime; [0, 2, 3, 5, 6].forEach((n, i) => bell(t + i * 0.1, NOTES[n], 0.22, 1.2)); tone(t, 130, 0.5, { to: 65, peak: 0.5, lp: 240 }); },
+    fail() { buzz([60, 30, 90]); if (!ensure()) return; const t = ctx.currentTime; tone(t, 260, 0.7, { type: 'sawtooth', to: 60, peak: 0.28, lp: 800 }); noise(t, 1.1, { type: 'highpass', freq: 3600, peak: 0.55, a: 0.04 }); tone(t + 0.05, 90, 0.4, { to: 40, peak: 0.8, lp: 200 }); },
     wrong() { if (!ensure()) return; const t = ctx.currentTime; tone(t, 180, 0.14, { type: 'triangle', to: 120, peak: 0.25, lp: 600 }); }
   };
 })();
 
 /* ---------------- juice: shake · particles · toast (wired up by <App/>) ---------------- */
 const FX = { shake() {}, burst() {}, toast() {} };
-const PALETTE = ['#10B981', '#D4AF37', '#FFFFFF', '#34D399', '#F3DB8C', '#1E293B'];
+const PALETTE = ['#10B981', '#D4AF37', '#FFFFFF', '#34D399', '#F3DB8C', '#60A5FA', '#F472B6'];
+const CONFETTI = ['#10B981', '#D4AF37', '#F472B6', '#60A5FA', '#FB923C', '#A78BFA', '#FACC15', '#34D399'];
 
 /* ---------------- shared svg helpers ---------------- */
 function useSvgPoint(ref) {
@@ -767,7 +826,7 @@ function Menu({ best, dailyBest, onPlay, muted, onMute }) {
       <div><h3>Daily Challenge #${DAILY.n}</h3><p>${LEVELS[DAILY.level].short}, remixed for today</p></div>
       ${dailyBest != null ? html`<div className="bt">✓ ${dailyBest.toFixed(1)}s</div>` : null}
     </button>
-    ${[1, 2, 3].map(n => html`<button key=${n} className="lcard" onClick=${() => onPlay(n, false)}>
+    ${[1, 2, 3].map(n => html`<button key=${n} className=${'lcard l' + n} onClick=${() => onPlay(n, false)}>
       <div className="ic">${LEVELS[n].icon}</div>
       <div><h3>${n}. ${LEVELS[n].name}</h3><p>${LEVELS[n].blurb}</p></div>
       ${best['l' + n] != null ? html`<div className="bt">${best['l' + n].toFixed(1)}s</div>` : null}
@@ -862,7 +921,8 @@ function App() {
       const key = m.daily ? 'd' + m.seed : 'l' + m.level;
       setBest(prev => { const nb = { ...prev }; const was = nb[key]; const isBest = was == null || time < was; if (isBest) nb[key] = time; store.set('ms_best', nb); r.newBest = isBest && was != null; return nb; });
       setRunning(false); setElapsed(time);
-      Sound.fanfare(); FX.burst(innerWidth / 2, innerHeight * 0.35, { n: 70, speed: 520 });
+      Sound.fanfare(); FX.burst(innerWidth / 2, innerHeight * 0.3, { n: 110, speed: 600, colors: CONFETTI, size: 5.5 });
+      setTimeout(() => { FX.burst(innerWidth * 0.12, innerHeight * 0.55, { n: 60, speed: 680, colors: CONFETTI, size: 5 }); FX.burst(innerWidth * 0.88, innerHeight * 0.55, { n: 60, speed: 680, colors: CONFETTI, size: 5 }); }, 200);
       setTimeout(() => setResult({ level: m.level, daily: m.daily, time, moves: mv, prec, fails: r.fails, newBest: !!r.newBest }), 350);
     }
   }), []);
@@ -880,7 +940,7 @@ function App() {
 
   return html`<${React.Fragment}>
     <${Defs}/>
-    <div className="app" ref=${rootRef} onPointerDownCapture=${() => Sound.unlock()}>
+    <div className="app" ref=${rootRef} onPointerDownCapture=${(e) => { Sound.unlock(); if (e.target.closest && e.target.closest('.btn,.lcard')) Sound.click(); }}>
       ${screen === 'menu' ? html`<${Menu} best=${best} dailyBest=${best['d' + DAILY.seed] ?? null} onPlay=${play} muted=${muted} onMute=${toggleMute}/>` : html`
         <div className="hud">
           <div className="r1">
