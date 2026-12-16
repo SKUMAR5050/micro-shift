@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#F4F3EF">
+<title>Micro-Shift</title>
+<meta name="claude:search" content="Micro-Shift is a tactile ASMR puzzle game with soft clay and brushed-metal visuals and synthesized mechanical sounds. You snap gears into a watch movement, calibrate an espresso machine's temperature and pressure without blowing the safety valve, and pack oddly shaped food pieces into a bento box. It has a daily challenge and a spoiler-free emoji share result, like Wordle for physics toys. Also known as an oddly satisfying puzzle game.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F3EF;--stone:#E8E5DC;--em:#10B981;--em-d:#047857;--gold:#D4AF37;--slate:#1E293B;--ink:#334155;--muted:#7C8798}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--slate);font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overscroll-behavior:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<style>
+#root{min-height:100dvh;background:radial-gradient(1000px 520px at 50% -8%,#fff 0,rgba(255,255,255,0) 62%),var(--bg)}
+.app{max-width:520px;margin:0 auto;min-height:100dvh;padding:max(10px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;user-select:none;-webkit-user-select:none}
+.top{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.logo{font-weight:900;font-size:28px;letter-spacing:-.6px}
+.logo b{color:var(--em)}
+.tag{margin:0;color:var(--muted);font-weight:700;font-size:15px}
+.btn{border:0;border-radius:16px;padding:12px 18px;font:800 15px 'Nunito',system-ui,sans-serif;cursor:pointer;color:var(--slate);background:linear-gradient(#fff,#ECEAE3);box-shadow:0 5px 0 #CFCBBE,0 10px 18px rgba(30,41,59,.14);transition:transform .12s,box-shadow .12s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #CFCBBE,0 3px 6px rgba(30,41,59,.14)}
+.btn.pri{color:#fff;background:linear-gradient(#34D399,#10B981);box-shadow:0 5px 0 #047857,0 10px 18px rgba(16,185,129,.35)}
+.btn.pri:active{box-shadow:0 1px 0 #047857,0 3px 6px rgba(16,185,129,.3)}
+.btn.sm{padding:8px 13px;border-radius:13px;font-size:14px;box-shadow:0 3px 0 #CFCBBE,0 6px 10px rgba(30,41,59,.12)}
+.btn.sm:active{transform:translateY(2px);box-shadow:0 1px 0 #CFCBBE}
+.menu{display:flex;flex-direction:column;gap:12px}
+.lcard{display:flex;align-items:center;gap:14px;text-align:left;width:100%;border:0;cursor:pointer;border-radius:24px;padding:16px;color:var(--slate);font-family:inherit;background:linear-gradient(#FFFFFF,#EFEDE6);box-shadow:0 6px 0 #D2CEC1,0 14px 26px rgba(30,41,59,.14);transition:transform .12s,box-shadow .12s}
+.lcard:active{transform:translateY(5px);box-shadow:0 1px 0 #D2CEC1,0 4px 8px rgba(30,41,59,.14)}
+.lcard .ic{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:30px;background:linear-gradient(#2B3A52,#1E293B);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 4px 10px rgba(30,41,59,.3);flex:none}
+.lcard h3{margin:0;font-size:17px;font-weight:900;letter-spacing:-.2px}
+.lcard p{margin:3px 0 0;font-size:13px;font-weight:700;color:var(--muted)}
+.lcard .bt{margin-left:auto;font-weight:900;font-size:13px;color:var(--em-d);background:#D1FAE5;border-radius:999px;padding:5px 10px;white-space:nowrap}
+.lcard.daily{background:linear-gradient(135deg,#1E293B,#2F3F5C);color:#fff;box-shadow:0 6px 0 #0F172A,0 14px 26px rgba(30,41,59,.3)}
+.lcard.daily p{color:#CBD5E1}
+.lcard.daily .ic{background:linear-gradient(#F3DB8C,#D4AF37)}
+.lcard.daily .bt{background:rgba(212,175,55,.2);color:#F3DB8C}
+.hud{display:flex;flex-direction:column;gap:8px}
+.hud .r1,.hud .r2{display:flex;align-items:center;gap:8px}
+.hud .ttl{font-weight:900;font-size:16px;letter-spacing:-.2px;flex:1;text-align:center;line-height:1.1}
+.pill{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:7px 12px;font-weight:900;font-size:14px;box-shadow:inset 0 2px 4px rgba(30,41,59,.08),0 2px 0 rgba(255,255,255,.9)}
+.pill.t{min-width:92px}
+.grow{flex:1}
+.stage{background:linear-gradient(#FBFAF7,#EBE8DF);border-radius:30px;padding:6px;box-shadow:0 10px 30px rgba(30,41,59,.16),inset 0 2px 0 #fff}
+.stage svg{display:block;width:100%;height:auto;max-height:calc(100dvh - 190px);touch-action:none;user-select:none;-webkit-user-select:none}
+.hint{margin:0;text-align:center;font-weight:800;font-size:13.5px;color:var(--muted);min-height:20px}
+.toast{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:var(--slate);color:#fff;font-weight:800;font-size:14px;padding:10px 16px;border-radius:999px;box-shadow:0 10px 24px rgba(30,41,59,.35);max-width:92vw;text-align:center;animation:toastIn .25s cubic-bezier(.34,1.56,.64,1)}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,14px) scale(.9)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+canvas.fx{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z-index:20}
+.veil{position:fixed;inset:0;z-index:25;background:rgba(30,41,59,.5);backdrop-filter:blur(4px);display:grid;place-items:center;padding:18px;animation:fade .25s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{width:min(420px,100%);background:linear-gradient(#FFFFFF,#F1EFE8);border-radius:30px;padding:18px;box-shadow:0 24px 60px rgba(15,23,42,.4);animation:pop .45s cubic-bezier(.34,1.56,.64,1);max-height:94dvh;overflow:auto}
+@keyframes pop{from{opacity:0;transform:scale(.8) translateY(20px)}to{opacity:1;transform:none}}
+.share{border-radius:22px;padding:18px;color:#fff;text-align:center;background:radial-gradient(300px 160px at 50% 0,#33445F,transparent 70%),#1E293B;box-shadow:inset 0 2px 0 rgba(255,255,255,.12)}
+.share .k{font-weight:800;font-size:13px;color:#CBD5E1;letter-spacing:.4px}
+.share .grid{font-size:27px;margin:10px 0 6px;letter-spacing:1px;line-height:1.2;white-space:nowrap}
+.share .big{font-size:40px;font-weight:900;letter-spacing:-1px;color:#F3DB8C}
+.stats{display:flex;gap:8px;margin-top:12px}
+.stats div{flex:1;background:rgba(255,255,255,.08);border-radius:14px;padding:8px 4px;font-weight:900;font-size:17px}
+.stats small{display:block;font-weight:700;font-size:11px;color:#94A3B8;margin-top:2px}
+.modal h2{margin:2px 0 12px;font-size:22px;font-weight:900;text-align:center}
+.row{display:flex;gap:10px;margin-top:14px}
+.row .btn{flex:1}
+.pre{margin:12px 0 0;background:#fff;border-radius:14px;padding:10px 12px;font:700 13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;color:var(--ink);box-shadow:inset 0 2px 4px rgba(30,41,59,.08)}
+.newbest{display:inline-block;background:#D1FAE5;color:var(--em-d);font-weight:900;font-size:12px;border-radius:999px;padding:3px 10px;margin-left:6px}
+.jam{animation:jam .1s linear infinite}
+@keyframes jam{0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,1px)}75%{transform:translate(3px,-2px)}}
+.rattle{animation:rattle .09s linear infinite}
+@keyframes rattle{0%,100%{transform:translate(0,0)}25%{transform:translate(-1.6px,1px)}75%{transform:translate(1.6px,-1px)}}
+.squish{transform-box:fill-box;transform-origin:center;animation:squish .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes squish{0%{transform:scale(1.14,.86)}45%{transform:scale(.93,1.08)}100%{transform:scale(1)}}
+.puff{transform-box:fill-box;transform-origin:center;opacity:0;animation:puff 1.5s ease-out forwards}
+@keyframes puff{0%{opacity:.95;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(var(--dx),-190px) scale(2.6)}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(.8);opacity:.7}50%{transform:scale(1.5);opacity:1}}
+.wob{transform-box:fill-box;transform-origin:center;animation:wob 2.4s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,.985)}}
+
+html{background:var(--bg)}
+body{background:transparent;position:relative}
+#root{background:none}
+body::before,body::after{content:'';position:fixed;z-index:-1;width:62vmax;height:62vmax;border-radius:50%;filter:blur(70px);opacity:.6;pointer-events:none;animation:drift 20s ease-in-out infinite alternate}
+body::before{background:radial-gradient(circle,#A7F3D0,rgba(167,243,208,0) 70%);left:-24vmax;top:-22vmax}
+body::after{background:radial-gradient(circle,#DDD6FE,rgba(221,214,254,0) 70%);right:-24vmax;bottom:-24vmax;animation-duration:26s;animation-delay:-8s}
+@keyframes drift{to{transform:translate(10vmax,7vmax) scale(1.18)}}
+.logo{font-size:30px}
+.logo b{background:linear-gradient(90deg,#10B981,#D4AF37);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lcard .ic{animation:bob 3.2s ease-in-out infinite}
+.lcard.l2 .ic{animation-delay:-1s}.lcard.l3 .ic{animation-delay:-2s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-3px) rotate(3deg)}}
+.lcard.l1{background:linear-gradient(#FFFFFF,#FEF3C7);box-shadow:0 6px 0 #E9D58F,0 14px 26px rgba(217,119,6,.18)}
+.lcard.l1 .ic{background:linear-gradient(135deg,#FDE68A,#F59E0B)}
+.lcard.l2{background:linear-gradient(#FFFFFF,#FFE7DA);box-shadow:0 6px 0 #F0BFA4,0 14px 26px rgba(234,88,12,.18)}
+.lcard.l2 .ic{background:linear-gradient(135deg,#FDBA74,#EA580C)}
+.lcard.l3{background:linear-gradient(#FFFFFF,#EDE9FE);box-shadow:0 6px 0 #CBC0F0,0 14px 26px rgba(124,58,237,.18)}
+.lcard.l3 .ic{background:linear-gradient(135deg,#C4B5FD,#7C3AED)}
+.lcard.l1:active,.lcard.l2:active,.lcard.l3:active{transform:translateY(5px)}
+.lcard.daily .ic{background:linear-gradient(135deg,#F3DB8C,#D4AF37);box-shadow:0 0 22px rgba(212,175,55,.55)}
+.stage{background:linear-gradient(#FFFFFF,#EEEBE1);box-shadow:0 12px 34px rgba(16,185,129,.16),0 4px 10px rgba(30,41,59,.1),inset 0 2px 0 #fff}
+.share{background:radial-gradient(320px 170px at 50% 0,#3B5B7A,transparent 70%),radial-gradient(260px 160px at 100% 100%,rgba(16,185,129,.35),transparent 70%),#1E293B}
+.btn.pri{animation:glow 2.2s ease-in-out infinite}
+@keyframes glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.08)}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script>
+/* =====================================================================
+   MICRO-SHIFT  —  tactile ASMR physics & logic puzzle prototype
+   One React app, no build step (React + htm, no JSX compiler needed).
+   Sections: utils · audio · fx · shared svg · level 1 · level 2 · level 3 · app
+   ===================================================================== */
+const { useState, useRef, useEffect, useMemo, useCallback } = React;
+const html = htm.bind(React.createElement);
+
+/* ---------------- utils ---------------- */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function shuffle(arr, R) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const LEVELS = {
+  1: { name: 'The Precision Watch Movement', short: 'Watch Movement', icon: '⚙️', par: 5, blurb: 'Mesh 4 gears, then wind the mainspring' },
+  2: { name: 'Espresso Pressure Calibration', short: 'Espresso Calibration', icon: '☕', par: 6, blurb: 'Tune heat and pressure. Don\'t blow the valve' },
+  3: { name: 'Bento Box Physics Pack', short: 'Bento Box Pack', icon: '🍱', par: 9, blurb: 'Pack 5 odd pieces so the lid closes flush' }
+};
+function dailyInfo() {
+  const d = new Date();
+  const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  const n = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 0, 1)) / 864e5) + 1;
+  return { seed, n, level: (Math.abs(n) % 3) + 1 };
+}
+const DAILY = dailyInfo();
+
+/* ---------------- procedural ASMR audio (Web Audio API, zero files) ---------------- */
+const Sound = (() => {
+  let ctx = null, master = null, musicBus = null, noiseBuf = null, muted = false;
+  const ensure = () => {
+    if (!ctx) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+        const comp = ctx.createDynamicsCompressor();
+        master = ctx.createGain(); master.gain.value = muted ? 0 : 0.9;
+        master.connect(comp); comp.connect(ctx.destination);
+        musicBus = ctx.createGain(); musicBus.gain.value = 0.55; musicBus.connect(master);
+        noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      } catch (e) { ctx = null; return null; }
+    }
+    if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+    return ctx;
+  };
+  const env = (g, t, a, peak, dur) => {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  };
+  const noise = (t, dur, o = {}) => {
+    const { type = 'bandpass', freq = 3000, q = 1, peak = 0.5, a = 0.002, dest = null } = o;
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+    const g = ctx.createGain(); env(g, t, a, peak, dur);
+    s.connect(f); f.connect(g); g.connect(dest || master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
+  };
+  const tone = (t, freq, dur, o = {}) => {
+    const { type = 'sine', peak = 0.3, to = null, a = 0.004, lp = null, dest = null } = o;
+    const os = ctx.createOscillator(); os.type = type;
+    os.frequency.setValueAtTime(freq, t);
+    if (to) os.frequency.exponentialRampToValueAtTime(to, t + dur);
+    const g = ctx.createGain(); env(g, t, a, peak, dur);
+    let node = os;
+    if (lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; os.connect(f); node = f; }
+    node.connect(g); g.connect(dest || master); os.start(t); os.stop(t + dur + 0.05);
+  };
+  const buzz = (p) => {
+    const dur = Array.isArray(p) ? p.reduce((a, b, i) => a + (i % 2 === 0 ? b : 0), 0) : p;
+    try {
+      const C = window.Capacitor;
+      if (C && C.isNativePlatform && C.isNativePlatform()) {
+        const H = C.registerPlugin('Haptics');
+        H.vibrate({ duration: Math.max(70, Math.min(500, dur * 5)) }).catch(() => {});
+        return;
+      }
+    } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {}
+  };
+  /* soft generative ambient music: pad + bass + random plucks over a 4-chord loop */
+  let musicOn = false, mTimer = 0, mNext = 0, mStep = 0;
+  const CHORDS = [[48, 52, 55, 59], [45, 48, 52, 55], [41, 45, 48, 52], [43, 47, 50, 57]];
+  const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const STEP = 0.5;
+  const sched = () => {
+    if (!ctx || !musicOn) return;
+    while (mNext < ctx.currentTime + 1.2) {
+      const s = mStep % 32, ch = CHORDS[Math.floor(s / 8)], st = s % 8, t = mNext;
+      if (st === 0) {
+        ch.forEach((m) => tone(t, mtof(m + 12), STEP * 8, { peak: 0.05, a: 0.9, lp: 1100, dest: musicBus }));
+        tone(t, mtof(ch[0]), 1.9, { peak: 0.2, a: 0.02, lp: 240, dest: musicBus });
+      }
+      if (st === 4) tone(t, mtof(ch[0] + 7), 1.2, { peak: 0.1, a: 0.02, lp: 260, dest: musicBus });
+      if (Math.random() < 0.55) {
+        const m = ch[Math.floor(Math.random() * ch.length)] + 12 * (1 + (Math.random() < 0.5 ? 1 : 0));
+        tone(t, mtof(m), 1.0, { type: 'triangle', peak: 0.06, a: 0.006, lp: 2600, dest: musicBus });
+      }
+      if (st % 2 === 1) noise(t, 0.03, { type: 'highpass', freq: 7500, peak: 0.035, dest: musicBus });
+      mNext += STEP; mStep++;
+    }
+  };
+  const startMusic = () => { if (musicOn || muted || !ensure()) return; musicOn = true; mNext = ctx.currentTime + 0.15; mStep = 0; mTimer = setInterval(sched, 250); };
+  const stopMusic = () => { musicOn = false; clearInterval(mTimer); };
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx) return;
+    if (document.hidden) { stopMusic(); try { ctx.suspend(); } catch (e) {} }
+    else { try { ctx.resume(); } catch (e) {} startMusic(); }
+  });
+  const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1318.5];
+  const bell = (t, f, peak, dur) => { tone(t, f, dur, { peak, a: 0.006 }); tone(t, f * 2, dur * 0.7, { peak: peak * 0.35, a: 0.006 }); tone(t, f * 3.01, dur * 0.4, { peak: peak * 0.12, a: 0.006 }); };
+  return {
+    unlock() { ensure(); startMusic(); },
+    click() { if (!ensure()) return; const t = ctx.currentTime; tone(t, 560, 0.08, { to: 330, peak: 0.22, lp: 1900 }); noise(t, 0.02, { type: 'highpass', freq: 5000, peak: 0.12 }); },
+    setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : 0.9; if (m) stopMusic(); else if (ctx) startMusic(); },
+    tick() { if (!ensure()) return; const t = ctx.currentTime; noise(t, 0.03, { type: 'highpass', freq: 4500, peak: 0.22 }); tone(t, 2400, 0.025, { peak: 0.06 }); },
+    snap(p = 1) { buzz(p > 1 ? 22 : 14); if (!ensure()) return; const t = ctx.currentTime; noise(t, 0.05, { freq: 3200, q: 1.6, peak: 1.5 * p }); noise(t, 0.012, { type: 'highpass', freq: 6000, peak: 1.2 * p, a: 0.0008 }); tone(t, 1800, 0.03, { type: 'square', peak: 0.2 * p, a: 0.001 }); tone(t, 170, 0.26, { to: 40, peak: 1.7 * p, lp: 300, a: 0.002 }); tone(t, 70, 0.3, { to: 34, peak: 1.1 * p, lp: 160 }); },
+    thud(p = 1) { buzz([30, 20, 45]); if (!ensure()) return; const t = ctx.currentTime; tone(t, 78, 0.55, { to: 28, peak: 1.7 * p, lp: 170 }); tone(t, 48, 0.6, { to: 26, peak: 0.9 * p, lp: 110 }); noise(t, 0.1, { type: 'lowpass', freq: 300, peak: 0.6 * p }); },
+    hiss(d = 0.5, p = 0.3) { if (!ensure()) return; const t = ctx.currentTime; noise(t, d, { type: 'highpass', freq: 5200, q: 0.6, peak: p, a: Math.min(0.08, d / 3) }); },
+    boing() { if (!ensure()) return; const t = ctx.currentTime; tone(t, 200, 0.22, { to: 520, peak: 0.22, lp: 1500 }); },
+    chime(i = 0) { buzz(9); if (!ensure()) return; bell(ctx.currentTime, NOTES[clamp(i, 0, NOTES.length - 1)], 0.2, 0.9); },
+    fanfare() { buzz([25, 45, 25, 45, 70]); if (!ensure()) return; const t = ctx.currentTime; [0, 2, 3, 5, 6].forEach((n, i) => bell(t + i * 0.1, NOTES[n], 0.22, 1.2)); tone(t, 130, 0.5, { to: 65, peak: 0.5, lp: 240 }); },
+    fail() { buzz([60, 30, 90]); if (!ensure()) return; const t = ctx.currentTime; tone(t, 260, 0.7, { type: 'sawtooth', to: 60, peak: 0.28, lp: 800 }); noise(t, 1.1, { type: 'highpass', freq: 3600, peak: 0.55, a: 0.04 }); tone(t + 0.05, 90, 0.4, { to: 40, peak: 0.8, lp: 200 }); },
+    wrong() { if (!ensure()) return; const t = ctx.currentTime; tone(t, 180, 0.14, { type: 'triangle', to: 120, peak: 0.25, lp: 600 }); }
+  };
+})();
+
+/* ---------------- juice: shake · particles · toast (wired up by <App/>) ---------------- */
+const FX = { shake() {}, burst() {}, toast() {} };
+const PALETTE = ['#10B981', '#D4AF37', '#FFFFFF', '#34D399', '#F3DB8C', '#60A5FA', '#F472B6'];
+const CONFETTI = ['#10B981', '#D4AF37', '#F472B6', '#60A5FA', '#FB923C', '#A78BFA', '#FACC15', '#34D399'];
+
+/* ---------------- shared svg helpers ---------------- */
+function useSvgPoint(ref) {
+  return useCallback((e) => {
+    const svg = ref.current; const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse()); return { x: p.x, y: p.y };
+  }, [ref]);
+}
+function burstAt(svg, x, y, o) {
+  if (!svg) return; const pt = svg.createSVGPoint(); pt.x = x; pt.y = y;
+  const p = pt.matrixTransform(svg.getScreenCTM()); FX.burst(p.x, p.y, o);
+}
+const pol = (cx, cy, r, deg) => ({ x: cx + r * Math.sin(deg * Math.PI / 180), y: cy - r * Math.cos(deg * Math.PI / 180) });
+const arcPath = (cx, cy, r, a0, a1) => { const p0 = pol(cx, cy, r, a0), p1 = pol(cx, cy, r, a1); return `M${p0.x.toFixed(2)} ${p0.y.toFixed(2)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`; };
+const dragWindow = (move, up) => {
+  const end = (e) => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end); up(e); };
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+};
+
+function Defs() {
+  return html`<svg width="0" height="0" style=${{ position: 'absolute' }} aria-hidden="true"><defs>
+    <filter id="sh" x="-30%" y="-30%" width="170%" height="170%"><feDropShadow dx="0" dy="5" stdDeviation="4.5" floodColor="#1E293B" floodOpacity=".3"/></filter>
+    <filter id="shs" x="-30%" y="-30%" width="170%" height="170%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.2" floodColor="#1E293B" floodOpacity=".28"/></filter>
+    <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#F6E3A0"/><stop offset=".45" stopColor="#D4AF37"/><stop offset="1" stopColor="#9F7F1B"/></linearGradient>
+    <linearGradient id="gEmer" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#6EE7B7"/><stop offset=".5" stopColor="#10B981"/><stop offset="1" stopColor="#047857"/></linearGradient>
+    <linearGradient id="gSteel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#F1F5F9"/><stop offset=".5" stopColor="#A5B1C2"/><stop offset="1" stopColor="#64748B"/></linearGradient>
+    <linearGradient id="gSlate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#52627C"/><stop offset=".5" stopColor="#1E293B"/><stop offset="1" stopColor="#0B1220"/></linearGradient>
+    <linearGradient id="gClay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFFFFF"/><stop offset="1" stopColor="#E9E6DD"/></linearGradient>
+    <linearGradient id="gTray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#E6E2D6"/><stop offset="1" stopColor="#D5D0C1"/></linearGradient>
+    <linearGradient id="gWood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#D9B98A"/><stop offset=".5" stopColor="#C9A370"/><stop offset="1" stopColor="#B58B58"/></linearGradient>
+    <linearGradient id="gBrush" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3B4A63"/><stop offset=".15" stopColor="#2A374D"/><stop offset="1" stopColor="#1E293B"/></linearGradient>
+  </defs></svg>`;
+}
+
+/* =====================================================================
+   LEVEL 1 — The Precision Watch Movement
+   ===================================================================== */
+const L1_RADII = [25, 35, 45, 60];
+const L1_SNAP = 42, L1_MAGNET = 34, L1_LOCK = 15, L1_ZONE = [38, 70], L1_HOLD = 2.2;
+const L1_CROWN = { x: 300, y: 428, r: 46 }, L1_GAUGE = { x: 110, y: 432, r: 62 };
+const L1_STYLE = { 25: 'gGold', 35: 'gEmer', 45: 'gSteel', 60: 'gSlate' };
+
+function l1Chain(order, heads, start) {
+  const pegs = [start];
+  for (let i = 1; i < 4; i++) {
+    const d = order[i - 1] + order[i], a = heads[i - 1] * Math.PI / 180, p = pegs[i - 1];
+    pegs.push({ x: p.x + d * Math.cos(a), y: p.y + d * Math.sin(a) });
+  }
+  return pegs;
+}
+function l1Valid(order, pegs) {
+  for (let i = 0; i < 4; i++) {
+    const r = order[i], p = pegs[i];
+    if (p.x - r < 10 || p.x + r > 390 || p.y - r < 10 || p.y + r > 282) return false;
+    for (let j = i + 2; j < 4; j++) if (Math.hypot(p.x - pegs[j].x, p.y - pegs[j].y) < r + order[j] + 6) return false;
+  }
+  return true;
+}
+function makeL1(seed) {
+  let order = [35, 60, 25, 45], heads = [18, 68, 22], start = { x: 100, y: 80 };
+  if (seed) {
+    const R = rng(seed * 13 + 5);
+    for (let t = 0; t < 300; t++) {
+      const o = shuffle(L1_RADII, R), h = [8 + R() * 20, 58 + R() * 24, 8 + R() * 26], s = { x: 80 + R() * 60, y: 70 + R() * 30 };
+      if (l1Valid(o, l1Chain(o, h, s))) { order = o; heads = h; start = s; break; }
+    }
+  }
+  const pegs = l1Chain(order, heads, start);
+  const homesX = [52, 135, 228, 335];
+  const gears = L1_RADII.map((r, i) => ({ id: 'g' + r, r, teeth: Math.round(r / 2.5), x: homesX[i], y: 430, hx: homesX[i], hy: 430, peg: null }));
+  return { pegs, order, gears };
+}
+function gearPath(r, teeth, th = 7) {
+  const ro = r + th * 0.5, ri = r - th * 0.5, step = Math.PI * 2 / teeth, pts = [];
+  for (let i = 0; i < teeth; i++) {
+    const a = i * step;
+    pts.push([ri, a - step * 0.29], [ro, a - step * 0.16], [ro, a + step * 0.16], [ri, a + step * 0.29]);
+  }
+  return 'M' + pts.map(([rr, aa]) => `${(Math.cos(aa) * rr).toFixed(2)},${(Math.sin(aa) * rr).toFixed(2)}`).join('L') + 'Z';
+}
+function evalMesh(gears, pegs) {
+  const at = Array(4).fill(null); gears.forEach(g => { if (g.peg != null) at[g.peg] = g; });
+  const jam = new Set(), links = [];
+  for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
+    const a = at[i], b = at[j]; if (!a || !b) continue;
+    const d = Math.hypot(pegs[i].x - pegs[j].x, pegs[i].y - pegs[j].y), s = a.r + b.r;
+    if (d < s - 0.8) { jam.add(a.id); jam.add(b.id); }
+    else if (j === i + 1 && Math.abs(d - s) <= 0.8) links.push([i, j]);
+  }
+  return { at, jam, links };
+}
+
+function Gear({ g, angle, jam, dragging, onDown, live }) {
+  const path = useMemo(() => gearPath(g.r, g.teeth), [g.r, g.teeth]);
+  return html`<g style=${{ transform: `translate(${g.x}px,${g.y}px)`, transition: dragging ? 'none' : 'transform .4s cubic-bezier(.34,1.56,.64,1)', cursor: live ? 'grab' : 'default' }} onPointerDown=${live ? onDown : undefined}>
+    <g className=${jam ? 'jam' : ''}>
+      <g transform=${`rotate(${angle.toFixed(2)})`} filter="url(#sh)">
+        <path d=${path} fill=${`url(#${L1_STYLE[g.r]})`} stroke=${jam ? '#EF4444' : 'rgba(30,41,59,.35)'} strokeWidth=${jam ? 3 : 1.4} strokeLinejoin="round"/>
+        <circle r=${g.r * 0.62} fill="rgba(255,255,255,.14)"/>
+        ${[0, 120, 240].map(a => html`<line key=${a} x1="0" y1="0" x2=${Math.cos(a * Math.PI / 180) * g.r * 0.62} y2=${Math.sin(a * Math.PI / 180) * g.r * 0.62} stroke="rgba(30,41,59,.3)" strokeWidth=${g.r > 40 ? 7 : 5} strokeLinecap="round"/>`)}
+        <circle r=${g.r * 0.2 + 3} fill="rgba(30,41,59,.55)"/>
+        <circle r="5" fill="#F4F3EF"/>
+      </g>
+    </g>
+  </g>`;
+}
+
+function Gauge({ cx, cy, r, min, max, value, zone, dangerFrom, span = 120, title, text }) {
+  const toA = v => -span + clamp((v - min) / (max - min), 0, 1) * span * 2;
+  const ticks = Array.from({ length: 9 }, (_, i) => -span + i * (span * 2) / 8);
+  const tip = pol(cx, cy, r - 12, toA(value));
+  return html`<g>
+    <circle cx=${cx} cy=${cy} r=${r + 12} fill="url(#gClay)" filter="url(#sh)"/>
+    <circle cx=${cx} cy=${cy} r=${r + 12} fill="none" stroke="url(#gGold)" strokeWidth="3"/>
+    <path d=${arcPath(cx, cy, r - 4, -span, span)} stroke="#DDD9CD" strokeWidth="11" fill="none" strokeLinecap="round"/>
+    ${dangerFrom != null && html`<path d=${arcPath(cx, cy, r - 4, toA(dangerFrom), span)} stroke="#F87171" strokeWidth="11" fill="none" strokeLinecap="round" opacity=".85"/>`}
+    <path d=${arcPath(cx, cy, r - 4, toA(zone[0]), toA(zone[1]))} stroke="#10B981" strokeWidth="11" fill="none"/>
+    ${ticks.map((a, i) => { const p0 = pol(cx, cy, r - 17, a), p1 = pol(cx, cy, r - 24, a); return html`<line key=${i} x1=${p0.x} y1=${p0.y} x2=${p1.x} y2=${p1.y} stroke="#94A3B8" strokeWidth="2" strokeLinecap="round"/>`; })}
+    <line x1=${cx} y1=${cy} x2=${tip.x} y2=${tip.y} stroke="#1E293B" strokeWidth="4" strokeLinecap="round"/>
+    <circle cx=${cx} cy=${cy} r="8" fill="url(#gSlate)"/>
+    <text x=${cx} y=${cy + r * 0.55} textAnchor="middle" fontSize="13" fontWeight="900" fill="#1E293B">${text}</text>
+    <text x=${cx} y=${cy + r * 0.8} textAnchor="middle" fontSize="11" fontWeight="800" fill="#7C8798" letterSpacing="1">${title}</text>
+  </g>`;
+}
+
+function Level1({ seed, api }) {
+  const svgRef = useRef(null); const toSvg = useSvgPoint(svgRef);
+  const cfg = useMemo(() => makeL1(seed), [seed]);
+  const gearsRef = useRef(cfg.gears);
+  const [gears, setGears] = useState(cfg.gears);
+  const commit = (fn) => { const n = fn(gearsRef.current); gearsRef.current = n; setGears(n); };
+  const [dragId, setDragId] = useState(null);
+  const [jam, setJam] = useState([]);
+  const [phase, setPhase] = useState('place');
+  const [ui, setUi] = useState({ theta: 0, E: 0, hold: 0, crown: 0 });
+  const sim = useRef({ E: 0, hold: 0, theta: 0, crown: 0, phase: 'place', done: false });
+  const setPh = (p) => { sim.current.phase = p; setPhase(p); };
+
+  const startDrag = (e, id) => {
+    if (sim.current.phase !== 'place' || jam.length) return;
+    e.preventDefault(); Sound.unlock(); api.start();
+    const g0 = gearsRef.current.find(x => x.id === id); const p0 = toSvg(e);
+    const off = { x: p0.x - g0.x, y: p0.y - g0.y };
+    setDragId(id);
+    if (g0.peg != null) { commit(gs => gs.map(x => x.id === id ? { ...x, peg: null } : x)); Sound.tick(); }
+    let magnet = -1;
+    const move = (ev) => {
+      const q = toSvg(ev);
+      let nx = clamp(q.x - off.x, g0.r, 400 - g0.r), ny = clamp(q.y - off.y, g0.r + 4, 556 - g0.r);
+      const occ = new Set(gearsRef.current.filter(x => x.peg != null && x.id !== id).map(x => x.peg));
+      let bi = -1, bdist = L1_MAGNET;
+      cfg.pegs.forEach((p, i) => { if (occ.has(i)) return; const d = Math.hypot(p.x - nx, p.y - ny); if (d < bdist) { bdist = d; bi = i; } });
+      if (bi >= 0) {
+        const p = cfg.pegs[bi];
+        if (bdist < L1_LOCK) { nx = p.x; ny = p.y; } else { const k = 0.55 * (1 - (bdist - L1_LOCK) / (L1_MAGNET - L1_LOCK)); nx += (p.x - nx) * k; ny += (p.y - ny) * k; }
+        if (magnet !== bi) { magnet = bi; Sound.tick(); }
+      } else magnet = -1;
+      commit(gs => gs.map(x => x.id === id ? { ...x, x: nx, y: ny } : x));
+    };
+    dragWindow(move, () => { setDragId(null); drop(id); });
+  };
+
+  const drop = (id) => {
+    const gs = gearsRef.current, g = gs.find(x => x.id === id);
+    const occupied = new Set(gs.filter(x => x.peg != null).map(x => x.peg));
+    let best = -1, bd = L1_SNAP;
+    cfg.pegs.forEach((p, i) => { if (occupied.has(i)) return; const d = Math.hypot(p.x - g.x, p.y - g.y); if (d < bd) { bd = d; best = i; } });
+    api.move();
+    if (best < 0) { commit(a => a.map(x => x.id === id ? { ...x, x: x.hx, y: x.hy, peg: null } : x)); Sound.tick(); return; }
+    const peg = cfg.pegs[best];
+    commit(a => a.map(x => x.id === id ? { ...x, x: peg.x, y: peg.y, peg: best } : x));
+    Sound.snap(1.15); FX.shake(3.5);
+    burstAt(svgRef.current, peg.x, peg.y, { n: 14, size: 3, speed: 200 });
+    const ev = evalMesh(gearsRef.current, cfg.pegs);
+    if (ev.jam.has(id)) {
+      setJam(Array.from(ev.jam)); Sound.thud(1.3); FX.shake(9); api.fail(); FX.toast('Jammed! Teeth are colliding');
+      setTimeout(() => { commit(a => a.map(x => x.id === id ? { ...x, x: x.hx, y: x.hy, peg: null } : x)); setJam([]); Sound.boing(); }, 700);
+      return;
+    }
+    const filled = ev.at.every(Boolean);
+    if (filled && ev.links.length === 3) {
+      setPh('wind'); Sound.chime(2); setTimeout(() => Sound.chime(4), 120); setTimeout(() => Sound.chime(5), 240);
+      burstAt(svgRef.current, 200, 190, { n: 30, speed: 320 }); FX.toast('Meshed! Now wind the mainspring');
+    } else if (ev.links.some(([i, j]) => i === best || j === best)) {
+      Sound.chime(ev.links.length); const [i, j] = ev.links.find(([a, b]) => a === best || b === best);
+      const c = contactPoint(i, j); burstAt(svgRef.current, c.x, c.y, { n: 10, size: 2.6, speed: 160 });
+    } else if (filled) { FX.toast('Gears must touch teeth-to-teeth. Try another order'); Sound.wrong(); }
+  };
+  const contactPoint = (i, j) => {
+    const a = gearsRef.current.find(g => g.peg === i), b = gearsRef.current.find(g => g.peg === j), pa = cfg.pegs[i], pb = cfg.pegs[j];
+    const t = a.r / (a.r + b.r); return { x: pa.x + (pb.x - pa.x) * t, y: pa.y + (pb.y - pa.y) * t };
+  };
+
+  // winding the crown
+  const startWind = (e) => {
+    if (sim.current.phase !== 'wind') return;
+    e.preventDefault(); Sound.unlock(); api.start(); api.move();
+    const c = L1_CROWN; const ang = (ev) => { const p = toSvg(ev); return Math.atan2(p.y - c.y, p.x - c.x) * 180 / Math.PI; };
+    let last = ang(e), acc = 0;
+    const move = (ev) => {
+      const a = ang(ev); let d = a - last; if (d > 180) d -= 360; if (d < -180) d += 360; last = a;
+      const s = sim.current; if (s.phase !== 'wind') return;
+      s.crown += d; s.E = d > 0 ? Math.min(100, s.E + d * 0.15) : Math.max(0, s.E + d * 0.06);
+      acc += Math.abs(d); if (acc >= 18) { acc = 0; Sound.tick(); }
+    };
+    dragWindow(move, () => {});
+  };
+
+  // physics loop: gear spin, spring energy, target zone
+  useEffect(() => {
+    let raf, last = performance.now(); const s = sim.current;
+    const loop = (now) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const ev = evalMesh(gearsRef.current, cfg.pegs); let speed = 0;
+      if (s.phase === 'place') speed = ev.jam.size ? 0 : (ev.links.length ? 36 : 0);
+      else if (s.phase === 'wind') {
+        s.E = Math.max(0, s.E - 9 * dt); speed = s.E * 3.4;
+        const inZ = s.E >= L1_ZONE[0] && s.E <= L1_ZONE[1];
+        s.hold = inZ ? s.hold + dt : Math.max(0, s.hold - dt * 1.5);
+        if (s.hold >= L1_HOLD && !s.done) {
+          s.done = true; s.phase = 'done'; setPhase('done');
+          Sound.thud(1); FX.shake(8); burstAt(svgRef.current, 200, 180, { n: 44, speed: 380 });
+          setTimeout(() => api.win(), 750);
+        }
+      } else speed = 150;
+      s.theta += speed * dt;
+      setUi({ theta: s.theta, E: s.E, hold: s.hold, crown: s.crown });
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const ev = evalMesh(gears, cfg.pegs);
+  const spinning = new Set();
+  if (phase === 'place') ev.links.forEach(([i, j]) => { spinning.add(ev.at[i].id); spinning.add(ev.at[j].id); });
+  else gears.forEach(g => { if (g.peg != null) spinning.add(g.id); });
+  const ordered = gears.slice().sort((a, b) => (a.id === dragId) - (b.id === dragId));
+  const inZone = ui.E >= L1_ZONE[0] && ui.E <= L1_ZONE[1];
+  const G = L1_GAUGE, C = L1_CROWN;
+
+  return html`<div>
+    <div className="stage"><svg ref=${svgRef} viewBox="0 0 400 560" role="img" aria-label="Watch movement puzzle">
+      <rect x="8" y="8" width="384" height="284" rx="28" fill="url(#gClay)" stroke="#fff" strokeWidth="2"/>
+      <rect x="8" y="8" width="384" height="284" rx="28" fill="none" stroke="rgba(30,41,59,.08)" strokeWidth="2"/>
+      <rect x="10" y="300" width="380" height="250" rx="28" fill="url(#gTray)"/>
+      ${phase === 'place' && html`<text x="200" y="324" textAnchor="middle" fontSize="12" fontWeight="900" fill="#8A8574" letterSpacing="2">GEAR TRAY</text>`}
+      ${cfg.pegs.map((p, i) => html`<g key=${i}><circle cx=${p.x} cy=${p.y} r="13" fill="rgba(30,41,59,.07)"/><circle cx=${p.x} cy=${p.y} r="8" fill="url(#gSlate)" filter="url(#shs)"/><circle cx=${p.x - 2} cy=${p.y - 2} r="2.4" fill="rgba(255,255,255,.55)"/></g>`)}
+      ${ordered.map(g => {
+        const idx = g.peg == null ? 0 : g.peg;
+        const dir = idx % 2 === 0 ? 1 : -1, ph = idx % 2 ? 180 / g.teeth : 0;
+        const ang = spinning.has(g.id) ? ui.theta * (30 / g.r) * dir + ph : (g.peg == null ? 0 : ph);
+        return html`<${Gear} key=${g.id} g=${g} angle=${ang} jam=${jam.includes(g.id)} dragging=${dragId === g.id} live=${phase === 'place'} onDown=${(e) => startDrag(e, g.id)}/>`;
+      })}
+      ${ev.links.map(([i, j]) => { const a = ev.at[i], b = ev.at[j], pa = cfg.pegs[i], pb = cfg.pegs[j], t = a.r / (a.r + b.r); return html`<circle key=${i + '-' + j} className="pulse" cx=${pa.x + (pb.x - pa.x) * t} cy=${pa.y + (pb.y - pa.y) * t} r="4.5" fill="#10B981" stroke="#fff" strokeWidth="1.5"/>`; })}
+      ${phase === 'place' && html`<text x="200" y="545" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#7C8798">Drag each gear onto a peg. Teeth must just touch.</text>`}
+      ${phase !== 'place' && html`<g>
+        <${Gauge} cx=${G.x} cy=${G.y} r=${G.r} min=${0} max=${100} span=${90} zone=${L1_ZONE} value=${ui.E} title="MAINSPRING RPM" text=${Math.round(ui.E * 3) + ' rpm'}/>
+        <g transform=${`translate(${C.x},${C.y})`} style=${{ cursor: 'grab' }} onPointerDown=${startWind}>
+          <circle r=${C.r + 5} fill="rgba(30,41,59,.08)"/>
+          <g transform=${`rotate(${ui.crown.toFixed(1)})`} filter="url(#sh)">
+            <circle r=${C.r} fill="url(#gGold)"/>
+            ${Array.from({ length: 22 }, (_, i) => { const a = i * 360 / 22; return html`<rect key=${i} x="-2.2" y=${-C.r + 1} width="4.4" height="10" rx="2" fill="rgba(30,41,59,.28)" transform=${`rotate(${a})`}/>`; })}
+            <circle r=${C.r - 17} fill="url(#gSlate)"/>
+            <path d="M0,-17 A17,17 0 1 1 -16,-6" stroke="#F3DB8C" strokeWidth="4" fill="none" strokeLinecap="round"/>
+            <path d="M-23,-6 L-14,-12 L-12,-1 Z" fill="#F3DB8C"/>
+          </g>
+        </g>
+        <text x="300" y="496" textAnchor="middle" fontSize="12" fontWeight="900" fill="#7C8798" letterSpacing="1">TURN THE CROWN ↻</text>
+        <rect x="40" y="522" width="320" height="14" rx="7" fill="rgba(30,41,59,.12)"/>
+        <rect x="40" y="522" width=${Math.max(0, 320 * ui.hold / L1_HOLD)} height="14" rx="7" fill=${inZone ? '#10B981' : '#D4AF37'}/>
+        <text x="200" y="552" textAnchor="middle" fontSize="12" fontWeight="800" fill="#7C8798">${phase === 'done' ? 'Running smoothly!' : 'Keep the needle in the green and hold steady'}</text>
+      </g>`}
+    </svg></div>
+  </div>`;
+}
+
+/* =====================================================================
+   LEVEL 2 — Espresso Pressure Calibration
+   ===================================================================== */
+function makeL2(seed) {
+  if (!seed) return { k: 0.35, Tc: 93, Pc: 9, dT0: 0.15, dP0: 0.62 };
+  const R = rng(seed * 7 + 3);
+  return { k: 0.28 + R() * 0.14, Tc: 90.5 + R() * 5, Pc: 8 + R() * 2, dT0: 0.1 + R() * 0.2, dP0: 0.4 + R() * 0.35 };
+}
+const L2_FAIL = 12.3, T_HALF = 2.3, P_HALF = 0.7, L2_HOLD = 1.6;
+const l2Targets = (c, dT, dP, valve) => {
+  const T = 80 + 30 * dT - (valve ? 3 : 0);
+  return { T, P: Math.max(0, 3 + 9.5 * dP + c.k * (T - 90) - (valve ? 2.2 : 0)) };
+};
+const FAIL_LINES = ['Barista has left the building 💨', 'Latte? More like lava-tte 🌋', 'Your espresso became a sauna ♨️', 'Safety valve says: nope 💥', 'Somewhere a cappuccino is crying ☁️'];
+
+function Dial({ cx, cy, r, v, onChange, onStart, onEnd, toSvg, label, readout }) {
+  const down = (e) => {
+    e.preventDefault(); Sound.unlock(); onStart && onStart();
+    let cur = v; const v0 = v;
+    const mv = (ev) => {
+      const p = toSvg(ev); const a = Math.atan2(p.x - cx, -(p.y - cy)) * 180 / Math.PI;
+      let nv = a > 135 ? 1 : (a < -135 ? 0 : (a + 135) / 270);
+      nv = clamp(nv, cur - 0.3, cur + 0.3);
+      if (Math.round(nv * 20) !== Math.round(cur * 20)) Sound.tick();
+      cur = nv; onChange(nv);
+    };
+    dragWindow(mv, () => onEnd && onEnd(Math.abs(cur - v0) > 0.01));
+  };
+  const rot = -135 + 270 * v;
+  return html`<g onPointerDown=${down} style=${{ cursor: 'grab' }}>
+    <circle cx=${cx} cy=${cy} r=${r + 9} fill="url(#gClay)" filter="url(#sh)"/>
+    ${Array.from({ length: 11 }, (_, i) => { const a = -135 + i * 27, p0 = pol(cx, cy, r + 3, a), p1 = pol(cx, cy, r + 8, a); return html`<line key=${i} x1=${p0.x} y1=${p0.y} x2=${p1.x} y2=${p1.y} stroke=${i / 10 <= v ? '#10B981' : '#B8B3A3'} strokeWidth="3" strokeLinecap="round"/>`; })}
+    <g transform=${`translate(${cx},${cy}) rotate(${rot})`} filter="url(#shs)">
+      <circle r=${r - 6} fill="url(#gSteel)"/>
+      ${Array.from({ length: 28 }, (_, i) => html`<line key=${i} x1="0" y1="0" x2=${Math.cos(i * 12.857 * Math.PI / 180) * (r - 8)} y2=${Math.sin(i * 12.857 * Math.PI / 180) * (r - 8)} stroke="rgba(255,255,255,.18)" strokeWidth="1"/>`)}
+      <circle r=${r - 20} fill="url(#gSlate)"/>
+      <rect x="-4" y=${-(r - 8)} width="8" height="22" rx="4" fill="url(#gGold)"/>
+    </g>
+    <text x=${cx} y=${cy + 6} textAnchor="middle" fontSize="15" fontWeight="900" fill="#F3DB8C">${readout}</text>
+    <text x=${cx} y=${cy + r + 30} textAnchor="middle" fontSize="12" fontWeight="900" fill="#7C8798" letterSpacing="1.5">${label}</text>
+  </g>`;
+}
+
+function Level2({ seed, api }) {
+  const svgRef = useRef(null); const toSvg = useSvgPoint(svgRef);
+  const cfg = useMemo(() => makeL2(seed), [seed]);
+  const init = useMemo(() => { const t = l2Targets(cfg, cfg.dT0, cfg.dP0, false); return { dT: cfg.dT0, dP: cfg.dP0, valve: false, T: t.T, P: t.P, hold: 0, failed: false, win: false, line: 0 }; }, [cfg]);
+  const sim = useRef({ ...init });
+  const [ui, setUi] = useState({ ...init });
+  const lastHiss = useRef(0);
+
+  const setDial = (key, v) => { sim.current[key] = v; };
+  const toggleValve = (e) => { e.preventDefault(); Sound.unlock(); api.start(); if (sim.current.failed || sim.current.win) return; sim.current.valve = !sim.current.valve; Sound.snap(0.9); FX.shake(2.5); api.move(); };
+
+  useEffect(() => {
+    let raf, last = performance.now(); const s = sim.current;
+    const loop = (now) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (!s.failed && !s.win) {
+        const t = l2Targets(cfg, s.dT, s.dP, s.valve);
+        s.T += (t.T - s.T) * (1 - Math.exp(-dt * 3.2));
+        s.P += (t.P - s.P) * (1 - Math.exp(-dt * 2.0));
+        if (s.P > 11 && now / 1000 - lastHiss.current > 0.32) { lastHiss.current = now / 1000; Sound.hiss(0.3, 0.1 + (s.P - 11) * 0.12); }
+        if (s.P > L2_FAIL) {
+          s.failed = true; s.line = Math.floor(Math.random() * FAIL_LINES.length);
+          Sound.fail(); FX.shake(16); api.fail(); burstAt(svgRef.current, 200, 40, { n: 26, colors: ['#FFFFFF', '#E2E8F0', '#CBD5E1'], shape: 'c', size: 7, speed: 300, g: -60 });
+          setTimeout(() => { s.dT = cfg.dT0; s.dP = cfg.dP0; s.valve = false; const r = l2Targets(cfg, s.dT, s.dP, false); s.T = r.T; s.P = r.P; s.hold = 0; s.failed = false; Sound.boing(); }, 2100);
+        } else {
+          const inT = Math.abs(s.T - cfg.Tc) <= T_HALF, inP = Math.abs(s.P - cfg.Pc) <= P_HALF;
+          s.hold = inT && inP ? s.hold + dt : Math.max(0, s.hold - dt * 1.6);
+          if (s.hold >= L2_HOLD) {
+            s.win = true; Sound.thud(0.9); FX.shake(7); Sound.chime(3); setTimeout(() => Sound.chime(5), 140);
+            burstAt(svgRef.current, 200, 150, { n: 44, speed: 380 }); setTimeout(() => api.win(), 800);
+          }
+        }
+      }
+      setUi({ ...s }); raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const hot = ui.P > 11 && !ui.failed;
+  const inT = Math.abs(ui.T - cfg.Tc) <= T_HALF, inP = Math.abs(ui.P - cfg.Pc) <= P_HALF;
+  return html`<div className="stage"><svg ref=${svgRef} viewBox="0 0 400 590" role="img" aria-label="Espresso machine calibration puzzle">
+    <g className=${hot ? 'rattle' : ''}>
+      <rect x="18" y="26" width="364" height="268" rx="40" fill="url(#gBrush)" filter="url(#sh)"/>
+      <rect x="18" y="26" width="364" height="268" rx="40" fill="none" stroke="rgba(255,255,255,.14)" strokeWidth="2"/>
+      ${Array.from({ length: 16 }, (_, i) => html`<line key=${i} x1="40" y1=${40 + i * 15} x2="360" y2=${40 + i * 15} stroke="rgba(255,255,255,.035)" strokeWidth="2"/>`)}
+      <rect x="168" y="12" width="64" height="26" rx="13" fill="url(#gGold)" filter="url(#shs)"/>
+      <text x="200" y="30" textAnchor="middle" fontSize="10" fontWeight="900" fill="#1E293B" letterSpacing="1">SAFETY</text>
+      <${Gauge} cx=${105} cy=${140} r=${62} min=${70} max=${110} zone=${[cfg.Tc - T_HALF, cfg.Tc + T_HALF]} value=${ui.T} title="TEMP °C" text=${ui.T.toFixed(1) + '°'}/>
+      <${Gauge} cx=${295} cy=${140} r=${62} min=${0} max=${14} zone=${[cfg.Pc - P_HALF, cfg.Pc + P_HALF]} dangerFrom=${L2_FAIL} value=${ui.P} title="PRESSURE BAR" text=${ui.P.toFixed(1) + ' bar'}/>
+      <rect x="70" y="248" width="260" height="14" rx="7" fill="rgba(255,255,255,.12)"/>
+      <rect x="70" y="248" width=${Math.max(0, 260 * ui.hold / L2_HOLD)} height="14" rx="7" fill=${inT && inP ? '#10B981' : '#D4AF37'}/>
+      <text x="200" y="279" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#94A3B8">${ui.win ? 'Perfect shot!' : (inT && inP ? 'Hold it...' : 'Put both needles in the green')}</text>
+    </g>
+    <${Dial} cx=${100} cy=${384} r=${54} v=${ui.dT} toSvg=${toSvg} label="TEMPERATURE" readout=${Math.round(ui.dT * 100) + '%'} onStart=${() => api.start()} onChange=${(v) => setDial('dT', v)} onEnd=${(ch) => ch && api.move()}/>
+    <${Dial} cx=${300} cy=${384} r=${54} v=${ui.dP} toSvg=${toSvg} label="PUMP PRESSURE" readout=${Math.round(ui.dP * 100) + '%'} onStart=${() => api.start()} onChange=${(v) => setDial('dP', v)} onEnd=${(ch) => ch && api.move()}/>
+    <g onPointerDown=${toggleValve} style=${{ cursor: 'pointer' }}>
+      <rect x="140" y="498" width="120" height="48" rx="24" fill=${ui.valve ? 'url(#gEmer)' : '#D7D3C6'} stroke="rgba(30,41,59,.15)" strokeWidth="2" style=${{ transition: 'fill .2s' }}/>
+      <g style=${{ transform: `translateX(${ui.valve ? 72 : 0}px)`, transition: 'transform .28s cubic-bezier(.34,1.56,.64,1)' }}>
+        <circle cx="164" cy="522" r="19" fill="url(#gSteel)" filter="url(#shs)"/><circle cx="164" cy="522" r="7" fill="url(#gSlate)"/>
+      </g>
+      <text x="200" y="574" textAnchor="middle" fontSize="12" fontWeight="900" fill="#7C8798" letterSpacing="1.5">RELEASE VALVE: ${ui.valve ? 'OPEN (cooler, lower bar)' : 'CLOSED'}</text>
+    </g>
+    ${ui.failed && html`<g>
+      ${Array.from({ length: 9 }, (_, i) => html`<circle key=${i} className="puff" cx=${160 + i * 10} cy="48" r=${12 + (i % 3) * 5} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" style=${{ '--dx': ((i - 4) * 16) + 'px', animationDelay: (i * 0.07) + 's' }}/>`)}
+      <rect x="30" y="300" width="340" height="62" rx="22" fill="#1E293B" opacity=".94"/>
+      <text x="200" y="326" textAnchor="middle" fontSize="19" fontWeight="900" fill="#fff">PSSSHHH!</text>
+      <text x="200" y="349" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#F3DB8C">${FAIL_LINES[ui.line]}</text>
+    </g>`}
+  </svg></div>`;
+}
+
+/* =====================================================================
+   LEVEL 3 — Bento Box Physics Pack
+   ===================================================================== */
+const CELL = 48;
+const L3_BASE = [
+  { id: 'A', e: '🍣', c: '#F28B6B', cells: [[0, 0], [1, 0], [0, 1], [0, 2], [0, 3]] },
+  { id: 'B', e: '🥚', c: '#E3B93C', cells: [[2, 0], [3, 0], [4, 0], [3, 1]] },
+  { id: 'C', e: '🥦', c: '#34B98A', cells: [[1, 1], [2, 1], [1, 2], [1, 3]] },
+  { id: 'D', e: '🍙', c: '#E9E4D2', cells: [[4, 1], [4, 2], [4, 3], [3, 2]] },
+  { id: 'E', e: '🍓', c: '#E4586F', cells: [[2, 2], [2, 3], [3, 3]] }
+];
+function rotCells(cells, rot) {
+  let c = cells; for (let i = 0; i < ((rot % 4) + 4) % 4; i++) c = c.map(([x, y]) => [-y, x]);
+  const mx = Math.min(...c.map(p => p[0])), my = Math.min(...c.map(p => p[1]));
+  return c.map(([x, y]) => [x - mx, y - my]);
+}
+const dims = (cells) => ({ w: Math.max(...cells.map(p => p[0])) + 1, h: Math.max(...cells.map(p => p[1])) + 1 });
+function makeL3(seed) {
+  let W = 5, H = 4, pcs = L3_BASE.map(p => ({ ...p, cells: p.cells.map(c => c.slice()) }));
+  const R = rng((seed || 777) * 3 + 1);
+  if (seed) {
+    const tf = (fn, nw, nh) => { pcs = pcs.map(p => ({ ...p, cells: p.cells.map(fn) })); W = nw; H = nh; };
+    if (R() < 0.5) { const w = W; tf(([x, y]) => [w - 1 - x, y], W, H); }
+    if (R() < 0.5) { const h = H; tf(([x, y]) => [x, h - 1 - y], W, H); }
+    if (R() < 0.5) { const w = W, h = H; tf(([x, y]) => [y, x], h, w); }
+  }
+  const TX = (400 - W * CELL) / 2, TY = 34, stageY = TY + H * CELL + 48;
+  const rots = pcs.map(p => { let r = 0; for (let k = 0; k < 4; k++) { const d = dims(rotCells(p.cells, k)); if (d.w >= d.h) { r = k; break; } } return (r + (R() < 0.5 ? 2 : 0)) % 4; });
+  let x = 10, y = stageY, rowH = 0;
+  const pieces = pcs.map((p, i) => {
+    const d = dims(rotCells(p.cells, rots[i])), w = d.w * CELL, h = d.h * CELL;
+    if (x + w > 392) { x = 10; y += rowH + 14; rowH = 0; }
+    const home = { x, y }; x += w + 14; rowH = Math.max(rowH, h);
+    return { id: p.id, e: p.e, c: p.c, base: p.cells, rot: rots[i], x: home.x, y: home.y, hx: home.x, hy: home.y, placed: null, tick: 0 };
+  });
+  return { W, H, TX, TY, VH: y + rowH + 18, pieces };
+}
+
+function Level3({ seed, api }) {
+  const svgRef = useRef(null); const toSvg = useSvgPoint(svgRef);
+  const cfg = useMemo(() => makeL3(seed), [seed]);
+  const { W, H, TX, TY, VH } = cfg;
+  const piecesRef = useRef(cfg.pieces);
+  const [pieces, setPieces] = useState(cfg.pieces);
+  const commit = (fn) => { const n = fn(piecesRef.current); piecesRef.current = n; setPieces(n); };
+  const [dragId, setDragId] = useState(null);
+  const [lid, setLid] = useState('open');
+  const wonRef = useRef(false);
+
+  const cellsOf = (p) => rotCells(p.base, p.rot);
+  const fits = (p, gx, gy, list) => {
+    const cs = cellsOf(p);
+    for (const [cx, cy] of cs) { const X = gx + cx, Y = gy + cy; if (X < 0 || Y < 0 || X >= W || Y >= H) return false; }
+    for (const o of list) {
+      if (o.id === p.id || !o.placed) continue;
+      for (const [ox, oy] of cellsOf(o)) for (const [cx, cy] of cs) if (o.placed.gx + ox === gx + cx && o.placed.gy + oy === gy + cy) return false;
+    }
+    return true;
+  };
+  const tryPlace = (p, list) => {
+    const gx = Math.round((p.x - TX) / CELL), gy = Math.round((p.y - TY) / CELL);
+    return fits(p, gx, gy, list) ? { gx, gy } : null;
+  };
+  const placeFx = (p) => {
+    const cs = cellsOf(p); const d = dims(cs);
+    Sound.snap(1.15); Sound.thud(0.7); FX.shake(4.5);
+    burstAt(svgRef.current, p.x + d.w * CELL / 2, p.y + d.h * CELL / 2, { n: 16, size: 3, speed: 220, colors: [p.c, '#FFFFFF', '#D4AF37'] });
+  };
+
+  const down = (e, id) => {
+    if (lid !== 'open') return;
+    e.preventDefault(); Sound.unlock(); api.start();
+    const p0 = piecesRef.current.find(x => x.id === id); const s0 = toSvg(e);
+    const start = { x: p0.x, y: p0.y }; let moved = false;
+    const move = (ev) => {
+      const q = toSvg(ev); const dx = q.x - s0.x, dy = q.y - s0.y;
+      if (!moved && Math.hypot(dx, dy) < 6) return;
+      if (!moved) { moved = true; setDragId(id); Sound.tick(); }
+      commit(ps => ps.map(x => { if (x.id !== id) return x; const d = dims(cellsOf(x)); return { ...x, placed: null, x: clamp(start.x + dx, 0, 400 - d.w * CELL), y: clamp(start.y + dy, 0, VH - d.h * CELL) }; }));
+    };
+    dragWindow(move, () => {
+      setDragId(null);
+      if (!moved) return rotate(id);
+      api.move();
+      const list = piecesRef.current, p = list.find(x => x.id === id), spot = tryPlace(p, list);
+      if (spot) {
+        commit(ps => ps.map(x => x.id === id ? { ...x, x: TX + spot.gx * CELL, y: TY + spot.gy * CELL, placed: spot, tick: x.tick + 1 } : x));
+        placeFx({ ...p, x: TX + spot.gx * CELL, y: TY + spot.gy * CELL });
+      } else {
+        const inTray = p.x > TX - CELL && p.x < TX + W * CELL && p.y > TY - CELL && p.y < TY + H * CELL;
+        if (inTray) { Sound.wrong(); Sound.hiss(0.25, 0.18); FX.toast('No room there. It pops back out'); }
+        else Sound.tick();
+        commit(ps => ps.map(x => x.id === id ? { ...x, x: x.hx, y: x.hy, placed: null } : x));
+      }
+    });
+  };
+  const rotate = (id) => {
+    api.move(); Sound.tick(); Sound.hiss(0.12, 0.08);
+    const list = piecesRef.current, p = list.find(x => x.id === id);
+    const od = dims(cellsOf(p)), cx = p.x + od.w * CELL / 2, cy = p.y + od.h * CELL / 2;
+    const np = { ...p, rot: (p.rot + 1) % 4 }; const nd = dims(cellsOf(np));
+    np.x = clamp(cx - nd.w * CELL / 2, 0, 400 - nd.w * CELL); np.y = clamp(cy - nd.h * CELL / 2, 0, VH - nd.h * CELL);
+    if (p.placed) {
+      np.placed = null; const spot = tryPlace(np, list.map(o => o.id === id ? np : o));
+      if (spot) { np.placed = spot; np.x = TX + spot.gx * CELL; np.y = TY + spot.gy * CELL; np.tick = p.tick + 1; Sound.snap(0.8); }
+      else FX.toast('Rotating pops it out of the tray');
+    }
+    commit(ps => ps.map(x => x.id === id ? np : x));
+  };
+
+  const packed = pieces.filter(p => p.placed).length;
+  useEffect(() => {
+    if (packed === pieces.length && lid === 'open' && !wonRef.current) {
+      wonRef.current = true;
+      setTimeout(() => {
+        setLid('closed');
+        setTimeout(() => {
+          Sound.thud(1.4); Sound.snap(1.3); FX.shake(12); [2, 4, 5].forEach((n, i) => setTimeout(() => Sound.chime(n), i * 110));
+          burstAt(svgRef.current, TX + W * CELL / 2, TY + H * CELL / 2, { n: 46, speed: 400 });
+          setTimeout(() => api.win(), 700);
+        }, 520);
+      }, 380);
+    }
+  }, [packed]);
+
+  const closeLid = () => {
+    if (lid !== 'open') return; Sound.unlock(); api.start();
+    if (packed < pieces.length) {
+      setLid('bump'); Sound.thud(0.7); Sound.hiss(0.5, 0.25); FX.shake(8); api.fail();
+      FX.toast(`Lid won't close: ${pieces.length - packed} piece${pieces.length - packed > 1 ? 's' : ''} still out!`);
+      setTimeout(() => setLid('open'), 520);
+    }
+  };
+
+  const ordered = pieces.slice().sort((a, b) => (a.id === dragId) - (b.id === dragId));
+  const trayW = W * CELL, trayH = H * CELL, lidOpenY = -(trayH + 70);
+  const lidY = lid === 'closed' ? 0 : (lid === 'bump' ? -26 : lidOpenY);
+  const piece = (p) => {
+    const cs = cellsOf(p), set = new Set(cs.map(c => c.join(',')));
+    const ins = 3.5, dragging = dragId === p.id;
+    return html`<g key=${p.id} style=${{ transform: `translate(${p.x}px,${p.y}px)`, transition: dragging ? 'none' : 'transform .38s cubic-bezier(.34,1.56,.64,1)', cursor: lid === 'open' ? 'grab' : 'default' }} onPointerDown=${(e) => down(e, p.id)}>
+      <g key=${p.tick} className=${p.tick > 0 ? 'squish' : ''}>
+        <g transform=${dragging ? `translate(0,-5)` : ''} filter="url(#sh)">
+          <g className=${p.placed ? '' : 'wob'}>
+            ${cs.map(([x, y], i) => html`<rect key=${'c' + i} x=${x * CELL + ins} y=${y * CELL + ins} width=${CELL - ins * 2} height=${CELL - ins * 2} rx="12" fill=${p.c}/>`)}
+            ${cs.map(([x, y], i) => set.has((x + 1) + ',' + y) && html`<rect key=${'r' + i} x=${x * CELL + CELL - ins - 1} y=${y * CELL + ins} width=${ins * 2 + 2} height=${CELL - ins * 2} fill=${p.c}/>`)}
+            ${cs.map(([x, y], i) => set.has(x + ',' + (y + 1)) && html`<rect key=${'d' + i} x=${x * CELL + ins} y=${y * CELL + CELL - ins - 1} width=${CELL - ins * 2} height=${ins * 2 + 2} fill=${p.c}/>`)}
+            ${cs.map(([x, y], i) => html`<rect key=${'h' + i} x=${x * CELL + ins + 4} y=${y * CELL + ins + 3} width=${CELL - ins * 2 - 14} height="6" rx="3" fill="rgba(255,255,255,.4)"/>`)}
+            <text x=${cs[0][0] * CELL + CELL / 2} y=${cs[0][1] * CELL + CELL / 2 + 9} textAnchor="middle" fontSize="26" style=${{ pointerEvents: 'none' }}>${p.e}</text>
+          </g>
+        </g>
+      </g>
+    </g>`;
+  };
+  return html`<div>
+    <div className="stage"><svg ref=${svgRef} viewBox=${`0 0 400 ${VH}`} role="img" aria-label="Bento box packing puzzle">
+      <rect x=${TX - 14} y=${TY - 14} width=${trayW + 28} height=${trayH + 28} rx="24" fill="url(#gWood)" filter="url(#sh)"/>
+      ${Array.from({ length: 7 }, (_, i) => html`<path key=${i} d=${`M${TX - 10} ${TY - 8 + i * (trayH / 6)} q${trayW / 4} -5 ${trayW / 2} 0 t${trayW / 2 + 20} 0`} stroke="rgba(120,80,40,.18)" strokeWidth="1.6" fill="none"/>`)}
+      <rect x=${TX - 3} y=${TY - 3} width=${trayW + 6} height=${trayH + 6} rx="12" fill="rgba(80,50,20,.28)"/>
+      ${Array.from({ length: W * H }, (_, i) => { const x = i % W, y = Math.floor(i / W); return html`<rect key=${i} x=${TX + x * CELL + 2} y=${TY + y * CELL + 2} width=${CELL - 4} height=${CELL - 4} rx="9" fill="rgba(60,38,15,.22)"/>`; })}
+      <text x="200" y=${TY + trayH + 38} textAnchor="middle" fontSize="12.5" fontWeight="900" fill="#8A8574" letterSpacing="1.5">PACKED ${packed} / ${pieces.length}</text>
+      ${ordered.map(piece)}
+      <g style=${{ transform: `translateY(${lidY}px)`, transition: lid === 'closed' ? 'transform .5s cubic-bezier(.55,0,.9,.5)' : 'transform .45s cubic-bezier(.34,1.56,.64,1)' }}>
+        <rect x=${TX - 14} y=${TY - 14} width=${trayW + 28} height=${trayH + 28} rx="24" fill="url(#gBrush)" filter="url(#sh)"/>
+        <rect x=${TX - 14} y=${TY - 14} width=${trayW + 28} height=${trayH + 28} rx="24" fill="none" stroke="rgba(255,255,255,.18)" strokeWidth="2"/>
+        <rect x=${TX + trayW / 2 - 7} y=${TY - 14} width="14" height=${trayH + 28} fill="url(#gEmer)"/>
+        <rect x=${TX + trayW / 2 - 24} y=${TY + trayH / 2 - 14} width="48" height="28" rx="14" fill="url(#gGold)" filter="url(#shs)"/>
+        <text x="200" y=${TY + trayH / 2 + 6} textAnchor="middle" fontSize="15" fontWeight="900" fill="#1E293B">${lid === 'closed' ? '✓' : ''}</text>
+      </g>
+    </svg></div>
+    <div className="row" style=${{ marginTop: 10 }}>
+      <button className="btn" onClick=${closeLid}>🔒 Close lid</button>
+    </div>
+  </div>`;
+}
+
+/* =====================================================================
+   APP — menu · HUD · timer · score · share card
+   ===================================================================== */
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+    try { const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;top:0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (e2) { return false; }
+  }
+}
+function buildShare(r) {
+  const L = LEVELS[r.level], filled = clamp(Math.round(r.prec / 20), 1, 5);
+  const squares = '🟩'.repeat(filled) + '⬜'.repeat(5 - filled);
+  const title = r.daily ? `Micro-Shift Daily #${DAILY.n}` : `Micro-Shift ${L.icon} Lvl ${r.level}`;
+  return `${title}\n${squares}${L.icon}✨ ${r.time.toFixed(1)}s\n🔧 ${r.moves} moves${r.fails ? ` · 💨 ${r.fails}` : ''} · ${r.prec}% precise`;
+}
+
+function Menu({ best, dailyBest, onPlay, muted, onMute }) {
+  return html`<div className="menu">
+    <div className="top"><div className="logo">Micro<b>-Shift</b></div><button className="btn sm" onClick=${onMute} aria-label="Toggle sound">${muted ? '🔇 Sound off' : '🔊 Sound on'}</button></div>
+    <p className="tag">Tiny mechanical toys. Snap, tune, pack. Best with sound on.</p>
+    <button className="lcard daily" onClick=${() => onPlay(DAILY.level, true)}>
+      <div className="ic">🗓️</div>
+      <div><h3>Daily Challenge #${DAILY.n}</h3><p>${LEVELS[DAILY.level].short}, remixed for today</p></div>
+      ${dailyBest != null ? html`<div className="bt">✓ ${dailyBest.toFixed(1)}s</div>` : null}
+    </button>
+    ${[1, 2, 3].map(n => html`<button key=${n} className=${'lcard l' + n} onClick=${() => onPlay(n, false)}>
+      <div className="ic">${LEVELS[n].icon}</div>
+      <div><h3>${n}. ${LEVELS[n].name}</h3><p>${LEVELS[n].blurb}</p></div>
+      ${best['l' + n] != null ? html`<div className="bt">${best['l' + n].toFixed(1)}s</div>` : null}
+    </button>`)}
+  </div>`;
+}
+
+function ResultModal({ res, onReplay, onNext, onMenu, nextLabel }) {
+  const [copied, setCopied] = useState(null);
+  const text = buildShare(res); const L = LEVELS[res.level];
+  const filled = clamp(Math.round(res.prec / 20), 1, 5);
+  const doCopy = async () => { const ok = await copyText(text); setCopied(ok ? 'yes' : 'no'); if (ok) setTimeout(() => setCopied(null), 2200); };
+  return html`<div className="veil"><div className="modal">
+    <h2>${res.daily ? 'Daily complete!' : 'Solved!'} ${res.newBest ? html`<span className="newbest">NEW BEST</span>` : null}</h2>
+    <div className="share">
+      <div className="k">${res.daily ? `MICRO-SHIFT · DAILY #${DAILY.n}` : `MICRO-SHIFT · LEVEL ${res.level}`}</div>
+      <div className="grid">${'🟩'.repeat(filled)}${'⬜'.repeat(5 - filled)}${L.icon}✨</div>
+      <div className="big">${res.time.toFixed(1)}s</div>
+      <div className="stats"><div>${res.moves}<small>MOVES</small></div><div>${res.prec}%<small>PRECISION</small></div><div>${res.fails}<small>OOPS</small></div></div>
+    </div>
+    <div className="row"><button className="btn pri" onClick=${doCopy}>${copied === 'yes' ? '✓ Copied!' : '📋 Copy Result'}</button></div>
+    ${copied === 'no' ? html`<div className="pre">${text}</div><p className="hint" style=${{ marginTop: 6 }}>Copy blocked here. Select the text above.</p>` : null}
+    <div className="row"><button className="btn" onClick=${onReplay}>↻ Replay</button><button className="btn" onClick=${onNext}>${nextLabel}</button></div>
+    ${nextLabel !== 'Menu' ? html`<div className="row" style=${{ marginTop: 10 }}><button className="btn sm" style=${{ flex: 1 }} onClick=${onMenu}>Menu</button></div>` : null}
+  </div></div>`;
+}
+
+function App() {
+  const [screen, setScreen] = useState('menu');
+  const [mode, setMode] = useState(null);
+  const [runKey, setRunKey] = useState(0);
+  const [muted, setMuted] = useState(false);
+  const [moves, setMoves] = useState(0), [fails, setFails] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [result, setResult] = useState(null);
+  const [toast, setToast] = useState('');
+  const [best, setBest] = useState(() => store.get('ms_best', {}));
+  const R = useRef({ t0: 0, moves: 0, fails: 0, mode: null });
+  const rootRef = useRef(null), canvasRef = useRef(null), toastT = useRef(0);
+
+  // juice wiring: particles, shake, toast
+  useEffect(() => {
+    const cv = canvasRef.current, c = cv.getContext('2d'); let parts = [], raf = 0, last = 0;
+    const resize = () => { const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    resize(); window.addEventListener('resize', resize);
+    const step = (ts) => {
+      const dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts;
+      c.clearRect(0, 0, innerWidth, innerHeight);
+      parts = parts.filter(p => p.life > 0);
+      for (const p of parts) {
+        p.life -= dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+        c.save(); c.globalAlpha = clamp(p.life / p.max, 0, 1); c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.col;
+        if (p.shape === 'c') { c.beginPath(); c.arc(0, 0, p.s, 0, 6.283); c.fill(); } else c.fillRect(-p.s, -p.s * 0.6, p.s * 2, p.s * 1.2);
+        c.restore();
+      }
+      raf = parts.length ? requestAnimationFrame(step) : 0;
+    };
+    FX.burst = (x, y, o = {}) => {
+      const { n = 20, colors = PALETTE, speed = 260, g = 760, size = 4, shape = 'r' } = o;
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * 6.283, v = speed * (0.35 + Math.random() * 0.75), life = 0.7 + Math.random() * 0.7;
+        parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - speed * 0.3, g, life, max: life, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, s: size * (0.6 + Math.random() * 0.8), col: colors[i % colors.length], shape });
+      }
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
+    };
+    FX.shake = (amp = 6) => {
+      const el = rootRef.current; if (!el || !el.animate) return;
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const kf = []; for (let i = 0; i < 7; i++) { const k = (1 - i / 7) * amp; kf.push({ transform: `translate(${((Math.random() * 2 - 1) * k).toFixed(1)}px,${((Math.random() * 2 - 1) * k).toFixed(1)}px)` }); }
+      kf.push({ transform: 'translate(0,0)' }); el.animate(kf, { duration: 300, easing: 'ease-out' });
+    };
+    FX.toast = (msg) => { setToast(msg); clearTimeout(toastT.current); toastT.current = setTimeout(() => setToast(''), 2100); };
+    return () => window.removeEventListener('resize', resize);
+  }, []);
+
+  // timer
+  useEffect(() => {
+    if (!running) return;
+    const id = setInterval(() => setElapsed((performance.now() - R.current.t0) / 1000), 100);
+    return () => clearInterval(id);
+  }, [running]);
+
+  const api = useMemo(() => ({
+    start: () => { if (!R.current.t0) { R.current.t0 = performance.now(); setRunning(true); } },
+    move: () => { R.current.moves++; setMoves(R.current.moves); },
+    fail: () => { R.current.fails++; setFails(R.current.fails); },
+    win: () => {
+      const r = R.current; if (r.won) return; r.won = true;
+      const m = r.mode, time = (performance.now() - r.t0) / 1000, mv = Math.max(1, r.moves);
+      const prec = clamp(Math.round(LEVELS[m.level].par / mv * 100), 5, 100);
+      const key = m.daily ? 'd' + m.seed : 'l' + m.level;
+      setBest(prev => { const nb = { ...prev }; const was = nb[key]; const isBest = was == null || time < was; if (isBest) nb[key] = time; store.set('ms_best', nb); r.newBest = isBest && was != null; return nb; });
+      setRunning(false); setElapsed(time);
+      Sound.fanfare(); FX.burst(innerWidth / 2, innerHeight * 0.3, { n: 110, speed: 600, colors: CONFETTI, size: 5.5 });
+      setTimeout(() => { FX.burst(innerWidth * 0.12, innerHeight * 0.55, { n: 60, speed: 680, colors: CONFETTI, size: 5 }); FX.burst(innerWidth * 0.88, innerHeight * 0.55, { n: 60, speed: 680, colors: CONFETTI, size: 5 }); }, 200);
+      setTimeout(() => setResult({ level: m.level, daily: m.daily, time, moves: mv, prec, fails: r.fails, newBest: !!r.newBest }), 350);
+    }
+  }), []);
+
+  const play = (level, daily) => {
+    Sound.unlock();
+    R.current = { t0: 0, moves: 0, fails: 0, won: false, mode: { level, daily, seed: daily ? DAILY.seed : null } };
+    setMode(R.current.mode); setMoves(0); setFails(0); setElapsed(0); setRunning(false); setResult(null);
+    setRunKey(k => k + 1); setScreen('play');
+  };
+  const toggleMute = () => { const m = !muted; setMuted(m); Sound.setMuted(m); if (!m) Sound.snap(0.6); };
+  const Lv = mode ? [null, Level1, Level2, Level3][mode.level] : null;
+  const hints = { 1: 'Drag gears onto the pegs, then wind the crown', 2: 'Heat raises pressure. Watch the red zone', 3: 'Tap a piece to rotate it. Drag to pack the tray' };
+  const nextOf = () => { if (!mode.daily && mode.level < 3) play(mode.level + 1, false); else { setResult(null); setScreen('menu'); } };
+
+  return html`<${React.Fragment}>
+    <${Defs}/>
+    <div className="app" ref=${rootRef} onPointerDownCapture=${(e) => { Sound.unlock(); if (e.target.closest && e.target.closest('.btn,.lcard')) Sound.click(); }}>
+      ${screen === 'menu' ? html`<${Menu} best=${best} dailyBest=${best['d' + DAILY.seed] ?? null} onPlay=${play} muted=${muted} onMute=${toggleMute}/>` : html`
+        <div className="hud">
+          <div className="r1">
+            <button className="btn sm" onClick=${() => setScreen('menu')}>← Menu</button>
+            <div className="ttl">${mode.daily ? `Daily #${DAILY.n} · ` : ''}${LEVELS[mode.level].short}</div>
+            <button className="btn sm" onClick=${toggleMute} aria-label="Toggle sound">${muted ? '🔇' : '🔊'}</button>
+          </div>
+          <div className="r2">
+            <div className="pill t">⏱ ${elapsed.toFixed(1)}s</div>
+            <div className="pill">🔧 ${moves}</div>
+            ${fails ? html`<div className="pill">💨 ${fails}</div>` : null}
+            <div className="grow"></div>
+            <button className="btn sm" onClick=${() => play(mode.level, mode.daily)}>↻ Restart</button>
+          </div>
+        </div>
+        <${Lv} key=${runKey} seed=${mode.seed} api=${api}/>
+        <p className="hint">${hints[mode.level]}</p>
+      `}
+    </div>
+    ${result && html`<${ResultModal} res=${result} onReplay=${() => play(mode.level, mode.daily)} onNext=${nextOf} onMenu=${() => { setResult(null); setScreen('menu'); }} nextLabel=${!mode.daily && mode.level < 3 ? 'Next level →' : 'Menu'}/>`}
+    ${toast && html`<div className="toast" key=${toast + Date.now()}>${toast}</div>`}
+    <canvas ref=${canvasRef} className="fx"></canvas>
+  <//>`;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+</body>
+</html>
